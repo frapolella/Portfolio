@@ -3,7 +3,7 @@ Directories summary
 Butane_conformational_analysis
 
 Contains simple data analysis on a butane molecule.
-Main informations extracted are: diedral angle, ground state energy and conformational states.
+Main informations extracted are: dihedral angle, ground state energy and conformational states.
 Future updates: gas butane molecules interactions and surface interactions.
 
 
