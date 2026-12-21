@@ -139,10 +139,30 @@ mkdir -p "$LIBNEGF_BUILD" "$LIBNEGF_INSTALL"
 log "Caricamento ambiente libNEGF"
 source "$LIBNEGF_ENV"
 
+log "Abilitazione supporto GPU libNEGF"
+python3 - "$LIBNEGF_ROOT/config.cmake" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+content = path.read_text()
+disabled = 'option(WITH_TRANSPORT_GPU "Whether CUDA should be used" FALSE)'
+enabled = 'option(WITH_TRANSPORT_GPU "Whether CUDA should be used" TRUE)'
+
+if content.count(disabled) == 1:
+    content = content.replace(disabled, enabled, 1)
+elif content.count(enabled) != 1:
+    raise SystemExit(f"Unexpected WITH_TRANSPORT_GPU option in {path}")
+
+path.write_text(content)
+print(f"GPU default enabled in {path}")
+PY
+
 log "Configurazione CMake libNEGF"
 
 cmake -S "$LIBNEGF_ROOT" -B "$LIBNEGF_BUILD" \
     -DCMAKE_INSTALL_PREFIX="$LIBNEGF_INSTALL" \
+    -DWITH_TRANSPORT_GPU=ON \
     -DBLAS_LIBRARY=openblas \
     -DBLAS_LIBRARY_DIR="$OPENBLAS_LIB" \
     -DLAPACK_LIBRARY=openblas \
@@ -288,11 +308,10 @@ def extend_assignment(path, assignment_pattern, expected_count, required_tokens,
         present = [flag in block for flag in flags]
         if all(present):
             continue
-        if any(present):
-            raise RuntimeError(
-                f"Blocco di link parzialmente presente in {path}:{start + 1}; "
-                "controllare il file manualmente"
-            )
+        missing_flags = [
+            flag for flag, is_present in zip(flags, present)
+            if not is_present
+        ]
 
         body, newline = split_line_ending(lines[end])
         if not newline:
@@ -302,8 +321,8 @@ def extend_assignment(path, assignment_pattern, expected_count, required_tokens,
             lines[end] = body.rstrip() + " " + BACKSLASH + newline
 
         additions = []
-        for index, flag in enumerate(flags):
-            continuation = " " + BACKSLASH if index < len(flags) - 1 else ""
+        for index, flag in enumerate(missing_flags):
+            continuation = " " + BACKSLASH if index < len(missing_flags) - 1 else ""
             additions.append(f"       {flag}{continuation}{newline}")
 
         lines[end + 1:end + 1] = additions
@@ -512,6 +531,9 @@ link_flags = [
     "-lnegf",
     f"-L{os.environ['LIBNEGF_LIB64']}",
     "-lmpifx",
+    "-lcusolver",
+    "-lcublas",
+    "-lcudart",
 ]
 
 extend_assignment(
@@ -628,3 +650,4 @@ log "Installazione completata"
 log "libNEGF install: $LIBNEGF_INSTALL"
 log "BigDFT install:  $BIGDFT_INSTALL"
 log "Log:             $LOG_FILE"
+
