@@ -8,7 +8,7 @@ Future updates: gas butane molecules interactions and surface interactions.
 
 
 
-HPC_BigDFT_LibNEGF_installation
+Ab_initio_software_DFTB+_dependencies
 
 This directory contains an automated installation for BigDFT and LibNEGF programs called real_installer.
 BigDFT is a ab-intio software. 
@@ -24,4 +24,6 @@ In order to interface both programs together first launch a ground state optimiz
 
 Future updates: surface analysis via liner scaling method and transmission output. 
 
-installation_all --> automated installation and merging of Bigdft-Suite and LibNEGF
+HPC_installation --> automated installation and merging of Bigdft-Suite and LibNEGF in HPC facilities
+
+conda_installation --> automated installation and merging of Bigdft-Suite and LibNEGF in a conda environment 
